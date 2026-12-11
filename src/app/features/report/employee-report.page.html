@@ -1,0 +1,249 @@
+<a
+  routerLink="/employees"
+  class="mb-4 inline-flex items-center gap-1 text-sm text-ink-soft hover:text-ink"
+>
+  <span aria-hidden="true">←</span> Back to employees
+</a>
+
+@if (state$ | async; as state) {
+  @if (state.status === 'loading') {
+    <div class="panel"><app-loading-state label="Loading performance report…" /></div>
+  } @else if (state.status === 'error') {
+    <app-error-state
+      title="Could not load this report"
+      [message]="state.message"
+      (retry)="retryReport()"
+    />
+  } @else {
+    @let view = state.data;
+    @let employee = view.employee;
+    @let summary = view.summary;
+
+    <header class="panel p-4 sm:p-5">
+      <div class="flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <h1 class="text-2xl font-semibold tracking-tight">{{ employee.name }}</h1>
+          <p class="mt-1 text-sm text-ink-soft">
+            {{ employee.designation }}
+            @if (view.departmentName) {
+              · {{ view.departmentName }}
+            }
+          </p>
+        </div>
+        <app-status-badge [status]="employee.status" />
+      </div>
+
+      <dl
+        class="mt-4 grid grid-cols-2 gap-x-6 gap-y-3 border-t border-line pt-4 text-sm sm:grid-cols-4"
+      >
+        <div>
+          <dt class="text-ink-faint">Employee code</dt>
+          <dd class="tabular mt-0.5 font-medium">{{ employee.employeeCode }}</dd>
+        </div>
+        <div>
+          <dt class="text-ink-faint">Manager</dt>
+          <dd class="mt-0.5 font-medium">{{ employee.manager }}</dd>
+        </div>
+        <div class="min-w-0">
+          <dt class="text-ink-faint">Email</dt>
+          <dd class="mt-0.5 truncate font-medium">{{ employee.email }}</dd>
+        </div>
+        <div>
+          <dt class="text-ink-faint">Joined</dt>
+          <dd class="mt-0.5 font-medium">{{ employee.joiningDate | date: 'mediumDate' }}</dd>
+        </div>
+      </dl>
+    </header>
+
+    @for (notice of view.notices; track notice) {
+      <p
+        class="mt-4 rounded-md border border-warn/30 bg-warn-tint px-4 py-3 text-sm text-ink"
+        role="status"
+      >
+        {{ notice }}
+      </p>
+    }
+
+    @if (summary.monthly.length === 0) {
+      <section class="panel mt-6">
+        <app-empty-state
+          title="No report data"
+          message="There are no monthly performance records for this employee."
+        />
+      </section>
+    } @else {
+      <section
+        class="mt-6 grid grid-cols-2 gap-px overflow-hidden rounded-md border border-line bg-line lg:grid-cols-3"
+        aria-label="Latest month"
+      >
+        <div class="bg-surface p-4 sm:p-5">
+          <p class="text-sm text-ink-soft">
+            Latest score
+            <span class="text-ink-faint">({{ summary.latest?.month | monthLabel }})</span>
+          </p>
+          <p class="mt-1 text-3xl"><app-score-value [score]="summary.latest?.score ?? null" /></p>
+        </div>
+
+        <div class="bg-surface p-4 sm:p-5">
+          <p class="text-sm text-ink-soft">Change vs previous month</p>
+          @if (summary.comparison.status === 'available') {
+            @let comparison = summary.comparison;
+            <p
+              class="tabular mt-1 text-3xl font-semibold"
+              [class.text-good]="comparison.change.difference > 0"
+              [class.text-bad]="comparison.change.difference < 0"
+            >
+              {{ comparison.change.difference | signed: ' pts' }}
+            </p>
+            <p class="tabular mt-1 text-xs text-ink-faint">
+              @if (comparison.change.percentChange === null) {
+                % change not available
+              } @else {
+                {{ comparison.change.percentChange | signed: '%' }}
+              }
+              · {{ comparison.previous }} in {{ comparison.previousMonth | monthLabel }}
+            </p>
+          } @else {
+            <p class="mt-1 text-3xl font-semibold text-ink-faint">—</p>
+            <p class="mt-1 text-xs text-ink-faint">{{ summary.comparison.reason }}</p>
+          }
+        </div>
+
+        <div class="bg-surface p-4 sm:p-5">
+          <p class="text-sm text-ink-soft">
+            Attendance
+            @if (summary.attendance) {
+              <span class="text-ink-faint">({{ summary.attendance.month | monthLabel }})</span>
+            }
+          </p>
+          @if (summary.attendance && summary.attendance.percentage !== null) {
+            <p class="tabular mt-1 text-3xl font-semibold">
+              {{ summary.attendance.percentage | number: '1.0-1' }}%
+            </p>
+            <p class="tabular mt-1 text-xs text-ink-faint">
+              {{ summary.attendance.presentDays ?? '—' }} of
+              {{ summary.attendance.workingDays ?? '—' }} days present ·
+              {{ summary.attendance.lateDays ?? '—' }} late
+            </p>
+          } @else {
+            <p class="mt-1 text-3xl font-semibold text-ink-faint">—</p>
+            <p class="mt-1 text-xs text-ink-faint">{{ view.attendanceMessage }}</p>
+          }
+        </div>
+
+        <div class="bg-surface p-4 sm:p-5">
+          <p class="text-sm text-ink-soft">Tasks completed</p>
+          <p class="tabular mt-1 text-3xl font-semibold">
+            {{ summary.latest?.tasksCompleted ?? '—' }}
+          </p>
+        </div>
+        <div class="bg-surface p-4 sm:p-5">
+          <p class="text-sm text-ink-soft">Tasks pending</p>
+          <p class="tabular mt-1 text-3xl font-semibold">
+            {{ summary.latest?.tasksPending ?? '—' }}
+          </p>
+        </div>
+        <div class="bg-surface p-4 sm:p-5">
+          <p class="text-sm text-ink-soft">Late submissions</p>
+          <p class="tabular mt-1 text-3xl font-semibold">
+            {{ summary.latest?.lateSubmissions ?? '—' }}
+          </p>
+        </div>
+      </section>
+
+      <section class="panel mt-6 p-4 sm:p-5" aria-labelledby="trend-heading">
+        <h2 id="trend-heading" class="text-base font-semibold">Monthly performance</h2>
+        @if (summary.hasPerformanceData) {
+          <div class="mt-3">
+            <app-score-chart
+              [labels]="view.chartLabels"
+              [series]="[{ label: employee.name, values: view.chartValues, color: '#0b6e72' }]"
+              [ariaLabel]="'Monthly performance score for ' + employee.name"
+            />
+          </div>
+        } @else {
+          <p class="mt-2 text-sm text-ink-soft">There are no valid scores to chart.</p>
+        }
+
+        <div class="mt-4 overflow-x-auto">
+          <table class="w-full min-w-[28rem] text-left text-sm">
+            <thead class="border-b border-line text-ink-soft">
+              <tr>
+                <th scope="col" class="py-2 pr-4 font-medium">Month</th>
+                <th scope="col" class="px-4 py-2 text-right font-medium">Score</th>
+                <th scope="col" class="px-4 py-2 text-right font-medium">Completed</th>
+                <th scope="col" class="px-4 py-2 text-right font-medium">Pending</th>
+                <th scope="col" class="py-2 pl-4 text-right font-medium">Late</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-line">
+              @for (month of summary.monthly; track month.month) {
+                <tr>
+                  <th scope="row" class="py-2 pr-4 font-medium">{{ month.month | monthLabel }}</th>
+                  <td class="px-4 py-2 text-right"><app-score-value [score]="month.score" /></td>
+                  <td class="tabular px-4 py-2 text-right">{{ month.tasksCompleted ?? '—' }}</td>
+                  <td class="tabular px-4 py-2 text-right">{{ month.tasksPending ?? '—' }}</td>
+                  <td class="tabular py-2 pl-4 text-right">{{ month.lateSubmissions ?? '—' }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </section>
+    }
+
+    <section class="panel mt-6" aria-labelledby="tasks-heading">
+      <div class="border-b border-line px-4 py-3 sm:px-5">
+        <h2 id="tasks-heading" class="text-base font-semibold">Tasks</h2>
+      </div>
+
+      @if (tasksState$ | async; as tasks) {
+        @if (tasks.status === 'loading') {
+          <app-loading-state label="Loading tasks…" />
+        } @else if (tasks.status === 'error') {
+          <div class="p-4 sm:p-5">
+            <app-error-state
+              title="Could not load tasks"
+              [message]="tasks.message"
+              (retry)="retryTasks()"
+            />
+          </div>
+        } @else if (tasks.data.tasks.length === 0) {
+          <app-empty-state title="No tasks" message="This employee has no tasks assigned." />
+        } @else {
+          <p class="tabular border-b border-line px-4 py-3 text-sm text-ink-soft sm:px-5">
+            {{ tasks.data.summary.completed }} completed · {{ tasks.data.summary.pending }} pending
+            · {{ tasks.data.summary.inProgress }} in progress
+          </p>
+          <ul class="divide-y divide-line">
+            @for (task of tasks.data.tasks; track task.id) {
+              <li
+                class="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 px-4 py-3 text-sm sm:px-5"
+              >
+                <div class="min-w-0">
+                  <p class="font-medium">{{ task.title }}</p>
+                  <p class="text-xs text-ink-faint">
+                    {{ task.priority }} priority · due {{ task.dueDate | date: 'mediumDate' }}
+                  </p>
+                </div>
+                <span
+                  class="rounded px-2 py-0.5 text-xs font-medium"
+                  [class.bg-good-tint]="task.status === 'Completed'"
+                  [class.text-good]="task.status === 'Completed'"
+                  [class.bg-brand-tint]="task.status === 'In Progress'"
+                  [class.text-brand-strong]="task.status === 'In Progress'"
+                  [class.bg-warn-tint]="task.status === 'Pending'"
+                  [class.text-warn]="task.status === 'Pending'"
+                >
+                  {{ task.status }}
+                </span>
+              </li>
+            }
+          </ul>
+        }
+      }
+    </section>
+
+    <app-employee-documents class="mt-6 block" [employeeId]="employee.id" />
+  }
+}

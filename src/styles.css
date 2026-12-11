@@ -1,0 +1,124 @@
+@import 'tailwindcss';
+
+/*
+ * Design tokens. Colours are exposed to Tailwind as utilities
+ * (bg-canvas, text-ink, border-line, text-brand, ...).
+ */
+@theme {
+  --font-sans:
+    'IBM Plex Sans', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+
+  --color-canvas: #f1f3f6;
+  --color-surface: #ffffff;
+  --color-ink: #16212f;
+  --color-ink-soft: #4a586b;
+  --color-ink-faint: #6b7788;
+  --color-line: #dde2e9;
+  --color-line-strong: #c4ccd8;
+
+  --color-brand: #0b6e72;
+  --color-brand-strong: #07565a;
+  --color-brand-tint: #e3f1f1;
+
+  --color-good: #0f7a4d;
+  --color-good-tint: #e2f4ea;
+  --color-warn: #96590a;
+  --color-warn-tint: #fbf0dc;
+  --color-bad: #b02a22;
+  --color-bad-tint: #fbe7e5;
+  --color-neutral-tint: #e9edf2;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    color: var(--color-ink);
+    background-color: var(--color-canvas);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* Scores and counts line up in tables and stat blocks. */
+  .tabular {
+    font-variant-numeric: tabular-nums;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-brand);
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    * {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+@layer components {
+  .panel {
+    background: var(--color-surface);
+    border: 1px solid var(--color-line);
+    border-radius: 6px;
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    border-radius: 6px;
+    border: 1px solid var(--color-line-strong);
+    background: var(--color-surface);
+    padding: 0.5rem 0.875rem;
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: var(--color-ink);
+    cursor: pointer;
+    transition:
+      background-color 120ms ease,
+      border-color 120ms ease;
+  }
+  .btn:hover:not(:disabled) {
+    background: var(--color-canvas);
+  }
+  .btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+  .btn-primary {
+    background: var(--color-brand);
+    border-color: var(--color-brand);
+    color: #fff;
+  }
+  .btn-primary:hover:not(:disabled) {
+    background: var(--color-brand-strong);
+  }
+  .btn-danger {
+    color: var(--color-bad);
+    border-color: var(--color-bad-tint);
+  }
+  .btn-danger:hover:not(:disabled) {
+    background: var(--color-bad-tint);
+  }
+
+  .field {
+    width: 100%;
+    border-radius: 6px;
+    border: 1px solid var(--color-line-strong);
+    background: var(--color-surface);
+    padding: 0.5rem 0.75rem;
+    font-size: 0.875rem;
+    color: var(--color-ink);
+  }
+  .field:disabled {
+    background: var(--color-canvas);
+  }
+  .field-label {
+    display: block;
+    margin-bottom: 0.25rem;
+    font-size: 0.8125rem;
+    font-weight: 500;
+    color: var(--color-ink-soft);
+  }
+}

@@ -1,0 +1,567 @@
+{
+  "employees": [
+    {
+      "id": 101,
+      "employeeCode": "EMP-101",
+      "name": "Ali Raza",
+      "email": "ali.raza@example.com",
+      "departmentId": 1,
+      "designation": "Senior Frontend Developer",
+      "joiningDate": "2022-03-14",
+      "status": "Active",
+      "manager": "Usman Khalid"
+    },
+    {
+      "id": 102,
+      "employeeCode": "EMP-102",
+      "name": "Sara Ahmed",
+      "email": "sara.ahmed@example.com",
+      "departmentId": 2,
+      "designation": "HR Executive",
+      "joiningDate": "2023-01-09",
+      "status": "Active",
+      "manager": "Ayesha Noor"
+    },
+    {
+      "id": 103,
+      "employeeCode": "EMP-103",
+      "name": "Ahmed Khan",
+      "email": "ahmed.khan@example.com",
+      "departmentId": 1,
+      "designation": "Backend Developer",
+      "joiningDate": "2021-08-23",
+      "status": "Active",
+      "manager": "Usman Khalid"
+    },
+    {
+      "id": 104,
+      "employeeCode": "EMP-104",
+      "name": "Hira Malik",
+      "email": "hira.malik@example.com",
+      "departmentId": 3,
+      "designation": "Finance Officer",
+      "joiningDate": "2022-11-01",
+      "status": "Active",
+      "manager": "Bilal Shah"
+    },
+    {
+      "id": 105,
+      "employeeCode": "EMP-105",
+      "name": "Bilal Hussain",
+      "email": "bilal.hussain@example.com",
+      "departmentId": 4,
+      "designation": "Sales Executive",
+      "joiningDate": "2024-02-12",
+      "status": "On Leave",
+      "manager": "Nadia Iqbal"
+    },
+    {
+      "id": 106,
+      "employeeCode": "EMP-106",
+      "name": "Maham Tariq",
+      "email": "maham.tariq@example.com",
+      "departmentId": 1,
+      "designation": "QA Engineer",
+      "joiningDate": "2023-06-05",
+      "status": "Active",
+      "manager": "Usman Khalid"
+    },
+    {
+      "id": 107,
+      "employeeCode": "EMP-107",
+      "name": "Zain Abbas",
+      "email": "zain.abbas@example.com",
+      "departmentId": 2,
+      "designation": "Recruitment Specialist",
+      "joiningDate": "2022-05-17",
+      "status": "Inactive",
+      "manager": "Ayesha Noor"
+    },
+    {
+      "id": 108,
+      "employeeCode": "EMP-108",
+      "name": "Noor Fatima",
+      "email": "noor.fatima@example.com",
+      "departmentId": 4,
+      "designation": "Sales Manager",
+      "joiningDate": "2020-09-21",
+      "status": "Active",
+      "manager": "Nadia Iqbal"
+    },
+    {
+      "id": 109,
+      "employeeCode": "EMP-109",
+      "name": "Hamza Javed",
+      "email": "hamza.javed@example.com",
+      "departmentId": 3,
+      "designation": "Accountant",
+      "joiningDate": "2023-10-02",
+      "status": "Active",
+      "manager": "Bilal Shah"
+    },
+    {
+      "id": 110,
+      "employeeCode": "EMP-110",
+      "name": "Areeba Saleem",
+      "email": "areeba.saleem@example.com",
+      "departmentId": 1,
+      "designation": "UI/UX Designer",
+      "joiningDate": "2024-04-08",
+      "status": "Active",
+      "manager": "Usman Khalid"
+    }
+  ],
+  "departments": [
+    {
+      "id": 1,
+      "name": "IT",
+      "head": "Usman Khalid"
+    },
+    {
+      "id": 2,
+      "name": "Human Resources",
+      "head": "Ayesha Noor"
+    },
+    {
+      "id": 3,
+      "name": "Finance",
+      "head": "Bilal Shah"
+    },
+    {
+      "id": 4,
+      "name": "Sales",
+      "head": "Nadia Iqbal"
+    }
+  ],
+  "performance": [
+    {
+      "id": 1,
+      "employeeId": 101,
+      "month": "2026-07",
+      "score": 88,
+      "tasksCompleted": 42,
+      "tasksPending": 5,
+      "lateSubmissions": 2
+    },
+    {
+      "id": 2,
+      "employeeId": 101,
+      "month": "2026-08",
+      "score": 91,
+      "tasksCompleted": 46,
+      "tasksPending": 3,
+      "lateSubmissions": 1
+    },
+    {
+      "id": 3,
+      "employeeId": 101,
+      "month": "2026-09",
+      "score": 86,
+      "tasksCompleted": 40,
+      "tasksPending": 6,
+      "lateSubmissions": 3
+    },
+    {
+      "id": 4,
+      "employeeId": 102,
+      "month": "2026-07",
+      "score": 76,
+      "tasksCompleted": 30,
+      "tasksPending": 8,
+      "lateSubmissions": 4
+    },
+    {
+      "id": 5,
+      "employeeId": 102,
+      "month": "2026-08",
+      "score": 82,
+      "tasksCompleted": 34,
+      "tasksPending": 6,
+      "lateSubmissions": 2
+    },
+    {
+      "id": 6,
+      "employeeId": 102,
+      "month": "2026-09",
+      "score": 79,
+      "tasksCompleted": 32,
+      "tasksPending": 7,
+      "lateSubmissions": 3
+    },
+    {
+      "id": 7,
+      "employeeId": 103,
+      "month": "2026-07",
+      "score": 94,
+      "tasksCompleted": 51,
+      "tasksPending": 2,
+      "lateSubmissions": 0
+    },
+    {
+      "id": 8,
+      "employeeId": 103,
+      "month": "2026-08",
+      "score": 89,
+      "tasksCompleted": 48,
+      "tasksPending": 3,
+      "lateSubmissions": 1
+    },
+    {
+      "id": 9,
+      "employeeId": 103,
+      "month": "2026-09",
+      "score": 96,
+      "tasksCompleted": 54,
+      "tasksPending": 1,
+      "lateSubmissions": 0
+    },
+    {
+      "id": 10,
+      "employeeId": 104,
+      "month": "2026-07",
+      "score": 68,
+      "tasksCompleted": 25,
+      "tasksPending": 10,
+      "lateSubmissions": 5
+    },
+    {
+      "id": 11,
+      "employeeId": 104,
+      "month": "2026-08",
+      "score": 72,
+      "tasksCompleted": 28,
+      "tasksPending": 8,
+      "lateSubmissions": 4
+    },
+    {
+      "id": 12,
+      "employeeId": 104,
+      "month": "2026-09",
+      "score": 75,
+      "tasksCompleted": 29,
+      "tasksPending": 7,
+      "lateSubmissions": 3
+    },
+    {
+      "id": 13,
+      "employeeId": 105,
+      "month": "2026-07",
+      "score": 61,
+      "tasksCompleted": 20,
+      "tasksPending": 12,
+      "lateSubmissions": 7
+    },
+    {
+      "id": 14,
+      "employeeId": 105,
+      "month": "2026-08",
+      "score": 58,
+      "tasksCompleted": 18,
+      "tasksPending": 14,
+      "lateSubmissions": 8
+    },
+    {
+      "id": 15,
+      "employeeId": 105,
+      "month": "2026-09",
+      "score": 64,
+      "tasksCompleted": 22,
+      "tasksPending": 11,
+      "lateSubmissions": 6
+    },
+    {
+      "id": 16,
+      "employeeId": 106,
+      "month": "2026-07",
+      "score": 84,
+      "tasksCompleted": 38,
+      "tasksPending": 4,
+      "lateSubmissions": 2
+    },
+    {
+      "id": 17,
+      "employeeId": 106,
+      "month": "2026-08",
+      "score": 87,
+      "tasksCompleted": 41,
+      "tasksPending": 3,
+      "lateSubmissions": 1
+    },
+    {
+      "id": 18,
+      "employeeId": 106,
+      "month": "2026-09",
+      "score": 90,
+      "tasksCompleted": 43,
+      "tasksPending": 2,
+      "lateSubmissions": 1
+    },
+    {
+      "id": 19,
+      "employeeId": 107,
+      "month": "2026-07",
+      "score": 73,
+      "tasksCompleted": 27,
+      "tasksPending": 9,
+      "lateSubmissions": 4
+    },
+    {
+      "id": 20,
+      "employeeId": 107,
+      "month": "2026-08",
+      "score": 70,
+      "tasksCompleted": 25,
+      "tasksPending": 10,
+      "lateSubmissions": 5
+    },
+    {
+      "id": 21,
+      "employeeId": 107,
+      "month": "2026-09",
+      "score": 0,
+      "tasksCompleted": 0,
+      "tasksPending": 0,
+      "lateSubmissions": 0
+    },
+    {
+      "id": 22,
+      "employeeId": 108,
+      "month": "2026-07",
+      "score": 92,
+      "tasksCompleted": 45,
+      "tasksPending": 3,
+      "lateSubmissions": 1
+    },
+    {
+      "id": 23,
+      "employeeId": 108,
+      "month": "2026-08",
+      "score": 95,
+      "tasksCompleted": 49,
+      "tasksPending": 2,
+      "lateSubmissions": 0
+    },
+    {
+      "id": 24,
+      "employeeId": 108,
+      "month": "2026-09",
+      "score": 93,
+      "tasksCompleted": 47,
+      "tasksPending": 2,
+      "lateSubmissions": 1
+    },
+    {
+      "id": 25,
+      "employeeId": 109,
+      "month": "2026-07",
+      "score": 79,
+      "tasksCompleted": 33,
+      "tasksPending": 6,
+      "lateSubmissions": 3
+    },
+    {
+      "id": 26,
+      "employeeId": 109,
+      "month": "2026-08",
+      "score": 81,
+      "tasksCompleted": 35,
+      "tasksPending": 5,
+      "lateSubmissions": 2
+    },
+    {
+      "id": 27,
+      "employeeId": 109,
+      "month": "2026-09",
+      "score": 83,
+      "tasksCompleted": 36,
+      "tasksPending": 4,
+      "lateSubmissions": 2
+    },
+    {
+      "id": 28,
+      "employeeId": 110,
+      "month": "2026-07",
+      "score": 85,
+      "tasksCompleted": 37,
+      "tasksPending": 5,
+      "lateSubmissions": 2
+    },
+    {
+      "id": 29,
+      "employeeId": 110,
+      "month": "2026-08",
+      "score": 88,
+      "tasksCompleted": 39,
+      "tasksPending": 4,
+      "lateSubmissions": 1
+    },
+    {
+      "id": 30,
+      "employeeId": 110,
+      "month": "2026-09",
+      "score": 91,
+      "tasksCompleted": 42,
+      "tasksPending": 3,
+      "lateSubmissions": 1
+    }
+  ],
+  "attendance": [
+    {
+      "id": 1,
+      "employeeId": 101,
+      "month": "2026-09",
+      "workingDays": 22,
+      "presentDays": 21,
+      "lateDays": 1,
+      "attendancePercentage": 95.45
+    },
+    {
+      "id": 2,
+      "employeeId": 102,
+      "month": "2026-09",
+      "workingDays": 22,
+      "presentDays": 20,
+      "lateDays": 2,
+      "attendancePercentage": 90.91
+    },
+    {
+      "id": 3,
+      "employeeId": 103,
+      "month": "2026-09",
+      "workingDays": 22,
+      "presentDays": 22,
+      "lateDays": 0,
+      "attendancePercentage": 100
+    },
+    {
+      "id": 4,
+      "employeeId": 104,
+      "month": "2026-09",
+      "workingDays": 22,
+      "presentDays": 18,
+      "lateDays": 3,
+      "attendancePercentage": 81.82
+    },
+    {
+      "id": 5,
+      "employeeId": 105,
+      "month": "2026-09",
+      "workingDays": 22,
+      "presentDays": 15,
+      "lateDays": 4,
+      "attendancePercentage": 68.18
+    },
+    {
+      "id": 6,
+      "employeeId": 106,
+      "month": "2026-09",
+      "workingDays": 22,
+      "presentDays": 21,
+      "lateDays": 1,
+      "attendancePercentage": 95.45
+    },
+    {
+      "id": 7,
+      "employeeId": 107,
+      "month": "2026-09",
+      "workingDays": 22,
+      "presentDays": 0,
+      "lateDays": 0,
+      "attendancePercentage": 0
+    },
+    {
+      "id": 8,
+      "employeeId": 108,
+      "month": "2026-09",
+      "workingDays": 22,
+      "presentDays": 22,
+      "lateDays": 0,
+      "attendancePercentage": 100
+    },
+    {
+      "id": 9,
+      "employeeId": 109,
+      "month": "2026-09",
+      "workingDays": 22,
+      "presentDays": 20,
+      "lateDays": 1,
+      "attendancePercentage": 90.91
+    },
+    {
+      "id": 10,
+      "employeeId": 110,
+      "month": "2026-09",
+      "workingDays": 22,
+      "presentDays": 21,
+      "lateDays": 1,
+      "attendancePercentage": 95.45
+    }
+  ],
+  "tasks": [
+    {
+      "id": 1001,
+      "employeeId": 101,
+      "title": "Implement dashboard filters",
+      "status": "Completed",
+      "priority": "High",
+      "dueDate": "2026-09-12"
+    },
+    {
+      "id": 1002,
+      "employeeId": 101,
+      "title": "Fix report export issue",
+      "status": "In Progress",
+      "priority": "Medium",
+      "dueDate": "2026-09-20"
+    },
+    {
+      "id": 1003,
+      "employeeId": 103,
+      "title": "Optimize employee API",
+      "status": "Completed",
+      "priority": "High",
+      "dueDate": "2026-09-14"
+    },
+    {
+      "id": 1004,
+      "employeeId": 103,
+      "title": "Add unit tests",
+      "status": "Pending",
+      "priority": "Medium",
+      "dueDate": "2026-09-25"
+    },
+    {
+      "id": 1005,
+      "employeeId": 105,
+      "title": "Prepare sales summary",
+      "status": "Pending",
+      "priority": "High",
+      "dueDate": "2026-09-10"
+    },
+    {
+      "id": 1006,
+      "employeeId": 106,
+      "title": "Regression test release",
+      "status": "Completed",
+      "priority": "High",
+      "dueDate": "2026-09-18"
+    },
+    {
+      "id": 1007,
+      "employeeId": 108,
+      "title": "Review quarterly targets",
+      "status": "Completed",
+      "priority": "High",
+      "dueDate": "2026-09-16"
+    },
+    {
+      "id": 1008,
+      "employeeId": 110,
+      "title": "Prepare design system",
+      "status": "In Progress",
+      "priority": "Medium",
+      "dueDate": "2026-09-23"
+    }
+  ],
+  "documents": []
+}

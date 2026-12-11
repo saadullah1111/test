@@ -1,0 +1,175 @@
+<div class="mb-6">
+  <h1 class="text-2xl font-semibold tracking-tight">Compare employees</h1>
+  <p class="mt-1 text-sm text-ink-soft">
+    Pick two different employees to see how their latest figures compare.
+  </p>
+</div>
+
+@if (state$ | async; as state) {
+  @if (state.status === 'loading') {
+    <div class="panel"><app-loading-state label="Loading employees…" /></div>
+  } @else if (state.status === 'error') {
+    <app-error-state
+      title="Could not load employees"
+      [message]="state.message"
+      (retry)="reload()"
+    />
+  } @else {
+    @let view = state.data;
+
+    <form
+      [formGroup]="form"
+      class="panel grid gap-4 p-4 sm:grid-cols-[1fr_auto_1fr] sm:items-end"
+      aria-label="Choose employees"
+    >
+      <div>
+        <label class="field-label" for="employee-a">First employee</label>
+        <select id="employee-a" class="field" formControlName="employeeAId">
+          <option [ngValue]="null">Select an employee</option>
+          @for (employee of view.employees; track employee.id) {
+            <option
+              [ngValue]="employee.id"
+              [disabled]="employee.id === form.controls.employeeBId.value"
+            >
+              {{ employee.name }} ({{ employee.employeeCode }})
+            </option>
+          }
+        </select>
+      </div>
+
+      <button
+        type="button"
+        class="btn"
+        (click)="swap()"
+        [disabled]="!form.value.employeeAId && !form.value.employeeBId"
+        aria-label="Swap the two employees"
+      >
+        Swap
+      </button>
+
+      <div>
+        <label class="field-label" for="employee-b">Second employee</label>
+        <select id="employee-b" class="field" formControlName="employeeBId">
+          <option [ngValue]="null">Select an employee</option>
+          @for (employee of view.employees; track employee.id) {
+            <option
+              [ngValue]="employee.id"
+              [disabled]="employee.id === form.controls.employeeAId.value"
+            >
+              {{ employee.name }} ({{ employee.employeeCode }})
+            </option>
+          }
+        </select>
+      </div>
+
+      @if (form.hasError('sameEmployee')) {
+        <p class="text-sm text-bad sm:col-span-3" role="alert">Choose two different employees.</p>
+      }
+    </form>
+
+    @if (view.comparison; as comparison) {
+      <section class="panel mt-6 overflow-hidden" aria-label="Comparison">
+        <div class="overflow-x-auto">
+          <table class="w-full min-w-[30rem] text-left text-sm">
+            <thead class="border-b border-line">
+              <tr>
+                <th scope="col" class="px-4 py-3 font-medium text-ink-soft">
+                  <span class="sr-only">Metric</span>
+                </th>
+                <th scope="col" class="px-4 py-3 align-top">
+                  <a
+                    [routerLink]="['/employees', comparison.a.employee.id, 'report']"
+                    class="font-semibold text-brand hover:underline"
+                    >{{ comparison.a.employee.name }}</a
+                  >
+                  <p class="mt-0.5 text-xs font-normal text-ink-faint">
+                    {{ comparison.a.employee.designation }}
+                  </p>
+                  <div class="mt-1">
+                    <app-status-badge [status]="comparison.a.employee.status" />
+                  </div>
+                </th>
+                <th scope="col" class="px-4 py-3 align-top">
+                  <a
+                    [routerLink]="['/employees', comparison.b.employee.id, 'report']"
+                    class="font-semibold text-brand hover:underline"
+                    >{{ comparison.b.employee.name }}</a
+                  >
+                  <p class="mt-0.5 text-xs font-normal text-ink-faint">
+                    {{ comparison.b.employee.designation }}
+                  </p>
+                  <div class="mt-1">
+                    <app-status-badge [status]="comparison.b.employee.status" />
+                  </div>
+                </th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-line">
+              @for (row of comparison.rows; track row.key) {
+                <tr>
+                  <th scope="row" class="px-4 py-3 font-medium">
+                    {{ row.label }}
+                    <span class="block text-xs font-normal text-ink-faint">
+                      {{ row.betterWhen === 'higher' ? 'Higher is better' : 'Lower is better' }}
+                    </span>
+                  </th>
+                  <td
+                    class="tabular px-4 py-3"
+                    [class.bg-good-tint]="row.winner === 'a'"
+                    [class.font-semibold]="row.winner === 'a'"
+                  >
+                    {{ row.displayA }}
+                    @if (row.winner === 'a') {
+                      <span class="ml-1 text-xs text-good">Better</span>
+                    }
+                    @if (row.winner === 'unknown' && row.a === null) {
+                      <span class="ml-1 text-xs font-normal text-ink-faint">no data</span>
+                    }
+                  </td>
+                  <td
+                    class="tabular px-4 py-3"
+                    [class.bg-good-tint]="row.winner === 'b'"
+                    [class.font-semibold]="row.winner === 'b'"
+                  >
+                    {{ row.displayB }}
+                    @if (row.winner === 'b') {
+                      <span class="ml-1 text-xs text-good">Better</span>
+                    }
+                    @if (row.winner === 'unknown' && row.b === null) {
+                      <span class="ml-1 text-xs font-normal text-ink-faint">no data</span>
+                    }
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+        <p class="border-t border-line px-4 py-3 text-xs text-ink-faint">
+          Missing data is never treated as zero – when a figure is not available nobody is marked as
+          better for that row. Equal values are not highlighted.
+        </p>
+      </section>
+
+      <section class="panel mt-6 p-4 sm:p-5" aria-labelledby="compare-trend-heading">
+        <h2 id="compare-trend-heading" class="text-base font-semibold">Monthly score trend</h2>
+        <div class="mt-3">
+          <app-score-chart
+            [labels]="comparison.chartLabels"
+            [series]="[
+              { label: comparison.a.employee.name, values: comparison.chartA, color: '#0b6e72' },
+              { label: comparison.b.employee.name, values: comparison.chartB, color: '#b45309' },
+            ]"
+            ariaLabel="Monthly score trend for both employees"
+          />
+        </div>
+      </section>
+    } @else if (!form.hasError('sameEmployee')) {
+      <section class="panel mt-6">
+        <app-empty-state
+          title="Choose two employees"
+          message="Select a first and a second employee above to start comparing."
+        />
+      </section>
+    }
+  }
+}

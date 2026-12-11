@@ -1,0 +1,20 @@
+<header class="border-b border-line bg-surface">
+  <div class="mx-auto flex max-w-6xl flex-wrap items-center gap-x-8 gap-y-2 px-4 py-3 sm:px-6">
+    <a routerLink="/dashboard" class="text-base font-semibold tracking-tight"> Performance desk </a>
+    <nav class="-mb-px flex gap-1 overflow-x-auto" aria-label="Main">
+      @for (link of links; track link.path) {
+        <a
+          [routerLink]="link.path"
+          routerLinkActive="!border-brand !text-brand"
+          class="whitespace-nowrap border-b-2 border-transparent px-3 py-2 text-sm font-medium text-ink-soft hover:text-ink"
+        >
+          {{ link.label }}
+        </a>
+      }
+    </nav>
+  </div>
+</header>
+
+<main class="mx-auto max-w-6xl px-4 py-6 sm:px-6 sm:py-8">
+  <router-outlet />
+</main>

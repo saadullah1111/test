@@ -1,0 +1,136 @@
+<section class="panel" aria-labelledby="documents-heading">
+  <div class="border-b border-line px-4 py-3 sm:px-5">
+    <h2 id="documents-heading" class="text-base font-semibold">Documents</h2>
+    <p class="mt-0.5 text-sm text-ink-soft">
+      PDF, DOC or DOCX up to 2 MB. Only the file details are saved – the file itself is not stored.
+    </p>
+  </div>
+
+  <div class="space-y-3 p-4 sm:p-5">
+    <div class="flex flex-wrap items-center gap-3">
+      <input
+        #fileInput
+        id="document-file"
+        type="file"
+        class="peer sr-only"
+        [accept]="accept"
+        (change)="onFileChosen($event)"
+      />
+      <label
+        for="document-file"
+        class="btn cursor-pointer peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-brand"
+      >
+        Choose file
+      </label>
+
+      @if (fileControl.value; as file) {
+        <span class="flex min-w-0 items-center gap-2 text-sm">
+          <span class="truncate font-medium">{{ file.name }}</span>
+          <span class="tabular shrink-0 text-ink-faint">{{ file.size | fileSize }}</span>
+          <button
+            type="button"
+            class="shrink-0 text-brand underline hover:no-underline"
+            (click)="removeSelection()"
+          >
+            Remove
+          </button>
+        </span>
+      } @else {
+        <span class="text-sm text-ink-faint">No file selected</span>
+      }
+
+      <button
+        type="button"
+        class="btn btn-primary sm:ml-auto"
+        [disabled]="!fileControl.value || fileControl.invalid || uploading()"
+        (click)="upload()"
+      >
+        {{ uploading() ? 'Uploading…' : 'Upload document' }}
+      </button>
+    </div>
+
+    @if (fileControl.errors?.['document']; as message) {
+      <p class="text-sm text-bad" role="alert">{{ message }}</p>
+    }
+
+    @if (feedback(); as result) {
+      <p
+        class="rounded-md px-3 py-2 text-sm"
+        [class.bg-good-tint]="result.kind === 'success'"
+        [class.text-good]="result.kind === 'success'"
+        [class.bg-bad-tint]="result.kind === 'error'"
+        [class.text-bad]="result.kind === 'error'"
+        [attr.role]="result.kind === 'error' ? 'alert' : 'status'"
+      >
+        {{ result.message }}
+      </p>
+    }
+  </div>
+
+  @if (state$ | async; as state) {
+    <div class="border-t border-line">
+      @if (state.status === 'loading') {
+        <app-loading-state label="Loading documents…" />
+      } @else if (state.status === 'error') {
+        <div class="p-4 sm:p-5">
+          <app-error-state
+            title="Could not load documents"
+            [message]="state.message"
+            (retry)="reload()"
+          />
+        </div>
+      } @else if (state.data.length === 0) {
+        <app-empty-state
+          title="No documents yet"
+          message="Uploaded documents will be listed here."
+        />
+      } @else {
+        <ul class="divide-y divide-line">
+          @for (document of state.data; track document.id) {
+            <li
+              class="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 px-4 py-3 text-sm sm:px-5"
+            >
+              <div class="min-w-0">
+                <p class="truncate font-medium">{{ document.fileName }}</p>
+                <p class="tabular text-xs text-ink-faint">
+                  {{ document.fileSize | fileSize }} · uploaded
+                  {{ document.uploadedAt | date: 'medium' }}
+                </p>
+              </div>
+
+              @if (confirmDeleteId() === document.id) {
+                <span class="flex items-center gap-2">
+                  <span class="text-ink-soft">Delete this document?</span>
+                  <button
+                    type="button"
+                    class="btn btn-danger !px-2.5 !py-1"
+                    [disabled]="deletingId() === document.id"
+                    (click)="confirmDelete(document)"
+                  >
+                    {{ deletingId() === document.id ? 'Deleting…' : 'Delete' }}
+                  </button>
+                  <button
+                    type="button"
+                    class="btn !px-2.5 !py-1"
+                    [disabled]="deletingId() === document.id"
+                    (click)="cancelDelete()"
+                  >
+                    Cancel
+                  </button>
+                </span>
+              } @else {
+                <button
+                  type="button"
+                  class="btn btn-danger !px-2.5 !py-1"
+                  (click)="askDelete(document)"
+                >
+                  Delete<span class="sr-only"> {{ document.fileName }}</span>
+                </button>
+              }
+            </li>
+          }
+        </ul>
+      }
+    </div>
+  }
+</section>

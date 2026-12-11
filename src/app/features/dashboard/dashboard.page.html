@@ -1,0 +1,159 @@
+<div class="mb-6">
+  <h1 class="text-2xl font-semibold tracking-tight">Dashboard</h1>
+  <p class="mt-1 text-sm text-ink-soft">
+    Workforce size, latest performance and who needs attention.
+  </p>
+</div>
+
+@if (state$ | async; as state) {
+  @if (state.status === 'loading') {
+    <div class="panel"><app-loading-state label="Loading dashboard…" /></div>
+  } @else if (state.status === 'error') {
+    <app-error-state
+      title="Could not load the dashboard"
+      [message]="state.message"
+      (retry)="reload()"
+    />
+  } @else {
+    @let view = state.data;
+
+    @if (view.totalEmployees === 0) {
+      <div class="panel">
+        <app-empty-state
+          title="No employees yet"
+          message="Once employees exist in the API they will appear here."
+        />
+      </div>
+    } @else {
+      <section
+        class="panel grid grid-cols-2 divide-line lg:grid-cols-4 lg:divide-x"
+        aria-label="Key figures"
+      >
+        <div class="border-b border-line p-4 sm:p-5 lg:border-b-0">
+          <p class="text-sm text-ink-soft">Total employees</p>
+          <p class="tabular mt-1 text-3xl font-semibold">{{ view.totalEmployees }}</p>
+        </div>
+        <div class="border-b border-line p-4 sm:p-5 lg:border-b-0">
+          <p class="text-sm text-ink-soft">Active employees</p>
+          <p class="tabular mt-1 text-3xl font-semibold">{{ view.activeEmployees }}</p>
+          <p class="mt-1 text-xs text-ink-faint">
+            {{ view.onLeaveEmployees }} on leave · {{ view.inactiveEmployees }} inactive
+          </p>
+        </div>
+        <div class="p-4 sm:p-5">
+          <p class="text-sm text-ink-soft">Average performance score</p>
+          @if (view.averageScore === null) {
+            <p class="mt-1 text-3xl font-semibold text-ink-faint">—</p>
+            <p class="mt-1 text-xs text-ink-faint">No valid scores yet</p>
+          } @else {
+            <p class="tabular mt-1 text-3xl font-semibold">
+              {{ view.averageScore | number: '1.0-1' }}
+            </p>
+            <p class="mt-1 text-xs text-ink-faint">
+              Latest month, {{ view.assessedEmployees }} non-inactive employees
+            </p>
+          }
+        </div>
+        <div class="p-4 sm:p-5">
+          <p class="text-sm text-ink-soft">Top performer</p>
+          @if (view.topPerformer; as top) {
+            <p class="mt-1 text-xl font-semibold leading-9">{{ top.employee.name }}</p>
+            <p class="tabular mt-1 text-xs text-ink-faint">
+              Score {{ top.score }} · {{ top.employee.designation }}
+            </p>
+          } @else {
+            <p class="mt-1 text-3xl font-semibold text-ink-faint">—</p>
+            <p class="mt-1 text-xs text-ink-faint">No valid scores yet</p>
+          }
+        </div>
+      </section>
+
+      <div class="mt-6 grid gap-6 lg:grid-cols-5">
+        <section class="panel p-4 sm:p-5 lg:col-span-2" aria-labelledby="dept-heading">
+          <h2 id="dept-heading" class="text-base font-semibold">Employees by department</h2>
+          <ul class="mt-4 space-y-4">
+            @for (department of view.departments; track department.departmentId ?? 'unassigned') {
+              <li>
+                <div class="flex items-baseline justify-between text-sm">
+                  <span class="font-medium">{{ department.departmentName }}</span>
+                  <span class="tabular text-ink-soft">
+                    {{ department.count }}
+                    @if (department.activeCount !== department.count) {
+                      <span class="text-ink-faint">({{ department.activeCount }} active)</span>
+                    }
+                  </span>
+                </div>
+                <div class="mt-1.5 h-2 rounded-full bg-neutral-tint" aria-hidden="true">
+                  <div
+                    class="h-2 rounded-full bg-brand"
+                    [style.width.%]="department.barPercent"
+                  ></div>
+                </div>
+              </li>
+            }
+          </ul>
+        </section>
+
+        <div class="space-y-6 lg:col-span-3">
+          <section class="panel" aria-labelledby="low-score-heading">
+            <div class="border-b border-line px-4 py-3 sm:px-5">
+              <h2 id="low-score-heading" class="text-base font-semibold">Score below 60</h2>
+            </div>
+            @if (view.lowPerformers.length === 0) {
+              <p class="px-4 py-5 text-sm text-ink-soft sm:px-5">Nobody is below 60 this month.</p>
+            } @else {
+              <ul class="divide-y divide-line">
+                @for (item of view.lowPerformers; track item.employee.id) {
+                  <li class="flex items-center justify-between gap-3 px-4 py-3 text-sm sm:px-5">
+                    <div>
+                      <a
+                        [routerLink]="['/employees', item.employee.id, 'report']"
+                        class="font-medium text-brand hover:underline"
+                      >
+                        {{ item.employee.name }}
+                      </a>
+                      <p class="text-xs text-ink-faint">{{ item.employee.designation }}</p>
+                    </div>
+                    <app-score-value [score]="item.score" />
+                  </li>
+                }
+              </ul>
+            }
+          </section>
+
+          <section class="panel" aria-labelledby="low-attendance-heading">
+            <div class="border-b border-line px-4 py-3 sm:px-5">
+              <h2 id="low-attendance-heading" class="text-base font-semibold">
+                Attendance below 75%
+              </h2>
+            </div>
+            @if (view.lowAttendance.length === 0) {
+              <p class="px-4 py-5 text-sm text-ink-soft sm:px-5">
+                Everyone is at or above 75% attendance.
+              </p>
+            } @else {
+              <ul class="divide-y divide-line">
+                @for (item of view.lowAttendance; track item.employee.id) {
+                  <li class="flex items-center justify-between gap-3 px-4 py-3 text-sm sm:px-5">
+                    <div>
+                      <a
+                        [routerLink]="['/employees', item.employee.id, 'report']"
+                        class="font-medium text-brand hover:underline"
+                      >
+                        {{ item.employee.name }}
+                      </a>
+                      <p class="text-xs text-ink-faint">{{ item.employee.designation }}</p>
+                    </div>
+                    <span class="tabular font-semibold text-bad"
+                      >{{ item.percentage | number: '1.0-1' }}%</span
+                    >
+                  </li>
+                }
+              </ul>
+            }
+          </section>
+        </div>
+      </div>
+    }
+  }
+}

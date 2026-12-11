@@ -1,0 +1,185 @@
+<div class="mb-6">
+  <h1 class="text-2xl font-semibold tracking-tight">Employees</h1>
+  <p class="mt-1 text-sm text-ink-soft">Search, filter and open a performance report.</p>
+</div>
+
+@if (state$ | async; as state) {
+  @if (state.status === 'loading') {
+    <div class="panel"><app-loading-state label="Loading employees…" /></div>
+  } @else if (state.status === 'error') {
+    <app-error-state
+      title="Could not load employees"
+      [message]="state.message"
+      (retry)="reload()"
+    />
+  } @else {
+    @let view = state.data;
+
+    <form
+      [formGroup]="form"
+      class="panel mb-4 grid gap-4 p-4 sm:grid-cols-2 lg:grid-cols-5"
+      role="search"
+      aria-label="Employee filters"
+    >
+      <div class="sm:col-span-2 lg:col-span-2">
+        <label class="field-label" for="search">Search by name, code or ID</label>
+        <input
+          id="search"
+          type="search"
+          class="field"
+          formControlName="search"
+          placeholder="e.g. Ali, EMP-103 or 105"
+          autocomplete="off"
+        />
+      </div>
+
+      <div>
+        <label class="field-label" for="department">Department</label>
+        <select id="department" class="field" formControlName="departmentId">
+          <option [ngValue]="null">All departments</option>
+          @for (department of view.departments; track department.id) {
+            <option [ngValue]="department.id">{{ department.name }}</option>
+          }
+        </select>
+      </div>
+
+      <div>
+        <label class="field-label" for="status">Status</label>
+        <select id="status" class="field" formControlName="status">
+          <option [ngValue]="null">All statuses</option>
+          @for (status of statuses; track status) {
+            <option [ngValue]="status">{{ status }}</option>
+          }
+        </select>
+      </div>
+
+      <div>
+        <label class="field-label" for="score-range">Latest score</label>
+        <select id="score-range" class="field" formControlName="scoreRange">
+          @for (range of scoreRanges; track range.value) {
+            <option [ngValue]="range.value">{{ range.label }}</option>
+          }
+        </select>
+      </div>
+    </form>
+
+    <section class="panel overflow-hidden" aria-label="Employee list">
+      @if (view.page.totalRows === 0) {
+        <app-empty-state title="No employees yet" message="The API returned no employees." />
+      } @else if (view.page.totalMatches === 0) {
+        <app-empty-state
+          title="No records found"
+          message="No employee matches the current search and filters."
+        >
+          <button type="button" class="btn btn-primary" (click)="resetFilters()">
+            Reset filters
+          </button>
+        </app-empty-state>
+      } @else {
+        <div class="overflow-x-auto">
+          <table class="w-full min-w-[34rem] text-left text-sm">
+            <thead class="border-b border-line bg-canvas/60 text-ink-soft">
+              <tr>
+                <th scope="col" class="px-4 py-2.5 font-medium">Code</th>
+                <th
+                  scope="col"
+                  class="px-4 py-2.5 font-medium"
+                  [attr.aria-sort]="ariaSort(view.query, 'name')"
+                >
+                  <button
+                    type="button"
+                    class="inline-flex items-center gap-1 font-medium hover:text-ink"
+                    (click)="toggleSort('name', view.query)"
+                  >
+                    Name
+                    <span aria-hidden="true">{{
+                      view.query.sortBy === 'name'
+                        ? view.query.sortDirection === 'asc'
+                          ? '▲'
+                          : '▼'
+                        : ''
+                    }}</span>
+                  </button>
+                </th>
+                <th scope="col" class="hidden px-4 py-2.5 font-medium md:table-cell">Department</th>
+                <th scope="col" class="hidden px-4 py-2.5 font-medium lg:table-cell">
+                  Designation
+                </th>
+                <th scope="col" class="px-4 py-2.5 font-medium">Status</th>
+                <th
+                  scope="col"
+                  class="px-4 py-2.5 text-right font-medium"
+                  [attr.aria-sort]="ariaSort(view.query, 'score')"
+                >
+                  <button
+                    type="button"
+                    class="inline-flex items-center gap-1 font-medium hover:text-ink"
+                    (click)="toggleSort('score', view.query)"
+                  >
+                    Score
+                    <span aria-hidden="true">{{
+                      view.query.sortBy === 'score'
+                        ? view.query.sortDirection === 'asc'
+                          ? '▲'
+                          : '▼'
+                        : ''
+                    }}</span>
+                  </button>
+                </th>
+                <th scope="col" class="px-4 py-2.5 text-right font-medium">
+                  <span class="sr-only">Report</span>
+                </th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-line">
+              @for (row of view.page.rows; track row.id) {
+                <tr class="hover:bg-canvas/50">
+                  <td class="tabular px-4 py-3 text-ink-soft">{{ row.employeeCode }}</td>
+                  <td class="px-4 py-3 font-medium">{{ row.name }}</td>
+                  <td class="hidden px-4 py-3 md:table-cell">{{ row.departmentName }}</td>
+                  <td class="hidden px-4 py-3 text-ink-soft lg:table-cell">
+                    {{ row.designation }}
+                  </td>
+                  <td class="px-4 py-3"><app-status-badge [status]="row.status" /></td>
+                  <td class="px-4 py-3 text-right">
+                    <app-score-value [score]="row.latestScore" />
+                  </td>
+                  <td class="px-4 py-3 text-right">
+                    <a [routerLink]="['/employees', row.id, 'report']" class="btn !px-2.5 !py-1">
+                      View report<span class="sr-only"> for {{ row.name }}</span>
+                    </a>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+
+        <app-pagination
+          [total]="view.page.totalMatches"
+          [from]="view.page.from"
+          [to]="view.page.to"
+          [pageIndex]="view.page.pageIndex"
+          [pageCount]="view.page.pageCount"
+          [pageSize]="view.query.pageSize"
+          [pageSizeOptions]="pageSizes"
+          (pageChange)="setPage($event)"
+          (pageSizeChange)="setPageSize($event)"
+        />
+      }
+    </section>
+
+    @if (view.filtersActive && view.page.totalMatches > 0) {
+      <p class="mt-3 text-sm text-ink-soft">
+        Filters are on.
+        <button
+          type="button"
+          class="text-brand underline hover:no-underline"
+          (click)="resetFilters()"
+        >
+          Reset filters
+        </button>
+      </p>
+    }
+  }
+}
